@@ -1,9 +1,9 @@
-import api from "../api"
+import api from "../../api"
 
 export const login = async (token) => {
     try {
         const {data} = await api.post("/api/auth/login", {token})
-        console.log("Login successful:", data)
+    
         return data
     } catch (error) {
         console.error("Login error:", error)

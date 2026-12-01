@@ -5,7 +5,7 @@ import User from "../models/user.model.js";
 
 export const login = async (req, res) => {
  try {
-    const {firebaseToken} = req.body;
+    const {token: firebaseToken} = req.body;
     if (!firebaseToken) {
         return res.status(400).json({ message: "Token is required" });
     }
@@ -19,7 +19,6 @@ export const login = async (req, res) => {
                 name:decoded.name,
                 email:decoded.email,
                 profilePicture:decoded.picture,
-                lastLogin: new Date()
             },
             $setOnInsert:{
                 firebaseUid:decoded.uid

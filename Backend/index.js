@@ -15,10 +15,11 @@ const port = process.env.PORT || 8000;
 app.use(express.json());
 app.use(cors({
   origin: "http://localhost:5173", // Replace with your frontend URL
+  credentials: true,
 }));
 app.use(cookieParser());
 
-app.use("api/auth", authRouter);
+app.use("/api/auth", authRouter);
 
 app.listen(port, () => {
   connectDB();
