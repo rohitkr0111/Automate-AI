@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button"
 import { auth, googleProvider } from "@/lib/firebase"
 import { signInWithPopup } from "firebase/auth"
 import { login } from "@/features/auth"
+import { useDispatch } from "react-redux";
+import { setUserData } from "@/redux/userSlice"
 import {
   Card,
   CardContent,
@@ -25,6 +27,7 @@ export function LoginForm({
   ...props
 }) {
 
+  const dispatch = useDispatch()
   const handleGoogleLogin=async () => {
     try {
      const result= await signInWithPopup(auth,googleProvider)
@@ -32,6 +35,7 @@ export function LoginForm({
      
      const data= await login(token)
      console.log(data)
+     dispatch(setUserData(data))
     } catch (error) {
       console.error("Error:", error)
     }
