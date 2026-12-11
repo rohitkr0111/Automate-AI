@@ -51,7 +51,6 @@ export const logout = (req, res) => {
             httpOnly: true,
             secure: false, // Set to true in production
             sameSite: "strict",
-            maxAge: 7 * 24 * 60 * 60 * 1000
         })
         return res.status(200).json({message:"Logout successful"})
     } catch (error) {

@@ -1,8 +1,12 @@
 import React, {useState} from "react";
 import { Link } from "react-router-dom";
-import { useSelector } from "react-redux";
-import { Bot, Plug, Plus, UserRoundShieldIcon, Waypoints, } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { Bot, LogOut, Plug, Plus, UserRoundShieldIcon, Waypoints, } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { logout } from "@/features/auth";
+import { setUserData } from "@/redux/userSlice";
+import { auth } from "@/lib/firebase";
+import { signOut } from "firebase/auth";
 
 import {
   DropdownMenu,
@@ -35,13 +39,28 @@ const whiteBtn =
   "rounded-xl border-0 bg-white/[0.04] px-3 py-2 text-sm font-medium text-white shadow-[0_2px_10px_rgba(0,0,0,0.2)] backdrop-blur transition-colors hover:bg-white/[0.08] focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
 function Home() {
 
+    const[logoutLoading, setLogoutLoading] = useState(false);
+    const dispatch = useDispatch();
     const userData = useSelector((state) => state.user?.userData);
+
+    const handleLogout = async () => {
+      setLogoutLoading(true);
+      try {
+        await logout();
+        await signOut(auth);
+        dispatch(setUserData(null));
+      } catch (error) {
+        console.error("Unable to log out:", error);
+      } finally {
+        setLogoutLoading(false);
+      }
+    }
 const [imageError, setImageError] = useState(false);
 
   return (
     <div className="relative flex h-dvh flex-col overflow-hidden bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,#2b2f3a_0%,#191b21_55%,#121317_100%)] text-white">
       <div
-        arial-hidden
+        aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,0,0,0.35)_100%)]"
       />
       <header className="z-30 flex h-16 shrink-0 items-center gap-4 border-b border-white/10 bg-white/[0.04] px-4 backdrop-blur sm:gap-6 sm:px-6 lg:px-8">
@@ -62,24 +81,27 @@ const [imageError, setImageError] = useState(false);
               <Waypoints size={17} />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className={`w-56 ${menuContent}`}>
-              <DropdownMenuItem asChild>
-                <Link to={"/agents"} className="flex items-center gap-2">
-                  <Bot /> My Agents
-                </Link>
+              <DropdownMenuItem
+                render={<Link to="/agents" />}
+                className="flex items-center gap-2"
+              >
+                <Bot /> My Agents
               </DropdownMenuItem>
               <DropdownMenuSeparator className={menuSeparator} />
 
-              <DropdownMenuItem asChild>
-                <Link to={"/agents/new"} className="flex items-center gap-2">
-                  <Plus /> Create New Agent
-                </Link>
+              <DropdownMenuItem
+                render={<Link to="/agents/new" />}
+                className="flex items-center gap-2"
+              >
+                <Plus /> Create New Agent
               </DropdownMenuItem>
                <DropdownMenuSeparator className={menuSeparator} />
 
-              <DropdownMenuItem asChild>
-                <Link to={"/integrations"} className="flex items-center gap-2">
-                  <Plug /> Integrations
-                </Link>
+              <DropdownMenuItem
+                render={<Link to="/integrations" />}
+                className="flex items-center gap-2"
+              >
+                <Plug /> Integrations
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -107,25 +129,21 @@ const [imageError, setImageError] = useState(false);
   )}
 </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className={`w-64 ${menuContent}`}>
-              <DropdownMenuItem asChild>
-                <Link to={"/agents"} className="flex items-center gap-2">
-                  <Bot /> My Agents
-                </Link>
-              </DropdownMenuItem>
+              
+              <div className="flex items-center gap-3 px-3 py-3">
+                <div>
+                <p className="truncate text-sm font-medium"> {userData?.name || 'User'}</p>
+                <p className="truncate text-xs text-zinc-500"> {userData?.email || 'email'}</p>
+              </div>
+              </div>
               <DropdownMenuSeparator className={menuSeparator} />
 
-              <DropdownMenuItem asChild>
-                <Link to={"/agents/new"} className="flex items-center gap-2">
-                  <Plus /> Create New Agent
-                </Link>
+              <DropdownMenuItem onClick={handleLogout} disabled={logoutLoading} className="cursor-pointer gap-2.5 rounded-xl py-2.5 text-red-400 focus:bg-red-500/10 focus:text-red-400">
+              {logoutLoading ? "Logging out..." : <> <LogOut size={16} /> Log Out</>}
+                  
+                
               </DropdownMenuItem>
-               <DropdownMenuSeparator className={menuSeparator} />
-
-              <DropdownMenuItem asChild>
-                <Link to={"/integrations"} className="flex items-center gap-2">
-                  <Plug /> Integrations
-                </Link>
-              </DropdownMenuItem>
+               
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

@@ -1,6 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import authRouter from "./routes/auth.route.js";
+import agentRouter from "./routes/agent.route.js";
 import connectDB from "./config/db.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
@@ -20,6 +21,7 @@ app.use(cors({
 app.use(cookieParser());
 
 app.use("/api/auth", authRouter);
+app.use("/api/agent", agentRouter);
 
 app.listen(port, () => {
   connectDB();
