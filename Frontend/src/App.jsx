@@ -1,4 +1,4 @@
-import React, { useEffect} from 'react'
+import React, { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Login from './pages/Login.jsx'
 import { me } from './features/auth.js'
@@ -8,25 +8,41 @@ import Home from './pages/Home.jsx'
 import Agents from './pages/Agents.jsx'
 import Integration from './pages/Integration.jsx'
 import CreateAgent from './pages/CreateAgent.jsx'
+import { setAgents, setAgentsLoading } from './redux/agentSlice.js'
+import { getAllAgents } from './features/agent.js'
 
 
 function App (){
   const dispatch = useDispatch()
+
   useEffect(() => {
-    const fetch = async () => {
+    const fetchAgents = async () => {
+      dispatch(setAgentsLoading(true));
+      try {
+        const data = await getAllAgents();
+        dispatch(setAgents(data));
+        dispatch(setAgentsLoading(false));
+        console.log(data)
+      } catch (error) {
+        dispatch(setAgentsLoading(false));
+        console.error(error);
+      } 
+    };
+
+
+
+    const fetchUser = async () => {
       try {
         const data = await me();
-        dispatch(setUserData(data.user));
-        
-        console.log(ai)
-          
+        dispatch(setUserData(data?.user ?? null));
       } catch (error) {
         console.error(error);
       }
     };
 
-    fetch();
-  }, []);
+    fetchAgents();
+    fetchUser();
+  }, [dispatch]);
   const userData= useSelector((state) => state.user.userData);
   return (
     <>

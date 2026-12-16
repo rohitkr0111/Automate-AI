@@ -2,6 +2,7 @@ import React from "react";
 import { useState, useEffect } from "react";
 import { deleteAgent, getAllAgents } from "../features/agent";
 import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 
 import {
   ArrowLeft,
@@ -12,6 +13,8 @@ import {
   Waypoints,
 } from "lucide-react";
 import { Search } from "lucide-react";
+import { Button } from "@base-ui/react/button";
+import { setAgents, setAgentsLoading, setDelete } from "@/redux/agentSlice";
 
 const darkPanel =
   "border border-white/10 bg-white/[0.04] shadow-[0_20px_60px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl";
@@ -20,23 +23,11 @@ const whitePanel =
   "rounded-xl border-0 bg-white text-zinc-900 hover:bg-zinc-200 hover:text-zinc-900";
 
 function Agents() {
-  const [agents, setAgents] = useState([]);
+
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(false);
-  const fetchAgents = async () => {
-    setLoading(true);
-    try {
-      const data = await getAllAgents();
-      setAgents(data);
-      setLoading(false);
-      console.log(data);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-  useEffect(() => {
-    fetchAgents();
-  }, []);
+  const dispatch = useDispatch();
+  const { agents, agentsLoading: loading } = useSelector((state) => state.agent);
+  
 
   const filteredAgents = agents.filter((agent) => {
     const query = search.toLowerCase();
@@ -47,12 +38,27 @@ function Agents() {
     );
   });
 
+  const fetchAgents = async () => {
+        dispatch(setAgentsLoading(true));
+        try {
+          const data = await getAllAgents();
+          dispatch(setAgents(data));
+          dispatch(setAgentsLoading(false));
+          console.log(data)
+        } catch (error) {
+          dispatch(setAgentsLoading(false));
+          console.error(error);
+        } 
+      };
+  
+      useEffect(() => {
+        fetchAgents();
+      },[]);
+
   const handleDelete = async (id) => {
     try {
       await deleteAgent(id);
-      setAgents((prev)=>{
-        return prev.filter((a)=>a?._id!==id);
-      })
+      dispatch(setDelete(id));
     } catch (error) {
       console.error(error);
     }
@@ -160,6 +166,8 @@ function Agents() {
 
                     <div className="mt-5 flex items-center justify-between gap-2 text-xs text-zinc-500">
                       <span className="flex items-center gap-1">My Agents</span>
+
+                      
                       <Link
                         to="/"
                         className="m-2 inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[0.8rem] text-zinc-300 transition hover:bg-white/20 hover:text-white"
