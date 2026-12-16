@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { ArrowLeft, Bot, Check, Waypoints } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { createAgent } from "../features/agent";
 
 const availableTools = [
   {
@@ -42,15 +44,23 @@ function CreateAgent() {
     });
   };
 
-  const handleSubmit = async(e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
+
+    setError("");
     setLoading(true);
+
     try {
-    const data = await createAgent({ name, instructions, knowledgeBase, tools });
-    console.log(data);
-    } catch (error) {
-      console.error(error);
-      setError(error.response.data.message || "An error occurred while creating the agent.");
+      await createAgent({ name, instructions, knowledgeBase, tools });
+      navigate("/");
+    } catch (err) {
+      setError(
+        err?.response?.data?.message ??
+          err?.message ??
+          "Could not create the agent.",
+      );
+    } finally {
       setLoading(false);
     }
   };
@@ -99,7 +109,10 @@ function CreateAgent() {
             </p>
           </div>
 
-          <form className="rounded-2xl border border-white/10 bg-[#1d2026]/80 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-8">
+          <form
+            onSubmit={handleSubmit}
+            className="rounded-2xl border border-white/10 bg-[#1d2026]/80 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-8"
+          >
             <div className="space-y-6">
               <div>
                 <label
@@ -166,20 +179,29 @@ function CreateAgent() {
                     <button
                       key={t.id}
                       type="button"
-                      onClick={(e) =>{ e.preventDefault(); toggleTool(t.id)}}
-                      className={`block w-full px-4 py-3 text-left text-sm font-medium transition ${
+                      aria-pressed={selected}
+                      onClick={() => toggleTool(t.id)}
+                      className={`flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium transition ${
                         selected
                           ? "bg-white/10 text-white"
                           : "text-zinc-400 hover:bg-white/5"
                       }`}
                     >
-                      <div>
-                        <p className="text-sm font-medium">{t.name}</p>
-                        <p className="mt-1 text-xs text-zinc-500">
+                      <span className="min-w-0">
+                        <span className="block">{t.name}</span>
+                        <span className="mt-1 block text-xs text-zinc-500">
                           {t.description}
-                        </p>
-                      </div>
-                      <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full border border-white ">
+                        </span>
+                      </span>
+
+                      <span
+                        aria-hidden="true"
+                        className={`ml-auto flex size-5 shrink-0 items-center justify-center rounded-full border ${
+                          selected
+                            ? "border-white bg-white text-zinc-900"
+                            : "border-white/30"
+                        }`}
+                      >
                         {selected && <Check size={12} />}
                       </span>
                     </button>
@@ -202,15 +224,15 @@ function CreateAgent() {
                 type="button"
                 variant="ghost"
                 className="rounded-xl text-xs text-zinc-400 hover:bg-white/20 hover:text-white"
-              onClick={() => navigate("/")}
+                onClick={() => navigate("/")}
               >
                 Cancel
               </button>
 
               <button
                 type="submit"
-                onClick={handleSubmit}
-                className="h-10 rounded-xl bg-white px-5 text-xs font-medium text-zinc-900 hover:bg-zinc-200"
+                disabled={loading}
+                className="h-10 rounded-xl bg-white px-5 text-xs font-medium text-zinc-900 hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading ? "Creating..." : "Create Agent"}
               </button>

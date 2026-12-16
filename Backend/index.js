@@ -5,6 +5,7 @@ import agentRouter from "./routes/agent.route.js";
 import connectDB from "./config/db.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import chatRouter from "./routes/chat.route.js";
 
 dotenv.config();
 
@@ -22,6 +23,7 @@ app.use(cookieParser());
 
 app.use("/api/auth", authRouter);
 app.use("/api/agent", agentRouter);
+app.use("/api/chat", chatRouter);
 
 app.listen(port, () => {
   connectDB();

@@ -18,12 +18,10 @@ const agentSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
-    tools: [
-    {
+    tools: {
         type: [String],
-        trim: true,
-    }
-],
+        default: [],
+    },
 isActive: {
     type: Boolean,
     default: true,

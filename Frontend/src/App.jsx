@@ -9,6 +9,7 @@ import Agents from './pages/Agents.jsx'
 import Integration from './pages/Integration.jsx'
 import CreateAgent from './pages/CreateAgent.jsx'
 
+
 function App (){
   const dispatch = useDispatch()
   useEffect(() => {
@@ -16,6 +17,8 @@ function App (){
       try {
         const data = await me();
         dispatch(setUserData(data.user));
+        
+        console.log(ai)
           
       } catch (error) {
         console.error(error);

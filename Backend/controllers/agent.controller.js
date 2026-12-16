@@ -2,7 +2,7 @@ import Agent from "../models/agent.model.js";
 
 export const createAgent = async (req, res) => {
     try {
-        const userId = req.user._id?._id
+        const userId = req.user._id
         const { name, knowledgeBase, instructions, tools } = req.body;
         if(!name || !knowledgeBase || !instructions) {
             return res.status(400).json({ message: "Send all required fields" });
@@ -22,8 +22,8 @@ export const createAgent = async (req, res) => {
 
 export const getAllAgents = async (req, res) => {
     try {
-        const userId = req.user._id?._id
-        const agent = await Agent.find({
+        const userId = req.user._id
+        const agents = await Agent.find({
             userId
         });
         res.status(200).json(agents);
@@ -34,7 +34,7 @@ export const getAllAgents = async (req, res) => {
 
 export const getAgentsById = async (req, res) => {
     try {
-        const userId = req.user._id?._id
+        const userId = req.user._id
         const agentId = req.params.id;
         const agent = await Agent.findById(agentId);
 
